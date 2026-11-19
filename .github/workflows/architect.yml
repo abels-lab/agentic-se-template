@@ -1,0 +1,75 @@
+name: Architect Agent (AI)
+
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      trigger_type:
+        description: "Trigger type: epic_ready | pr_review | question"
+        required: false
+        default: "manual"
+      target_number:
+        description: "Target issue or PR number"
+        required: false
+        default: ""
+
+# Strictly 1 Architect Agent running at a time
+concurrency:
+  group: agentic-architect
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  architect:
+    # Run on workflow_dispatch, OR when an Epic is labeled `ready`,
+    # OR when a non-Epic issue is labeled `question`.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'ready' && contains(github.event.issue.labels.*.name, 'epic')) ||
+      (github.event.label.name == 'question' && !contains(github.event.issue.labels.*.name, 'epic'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Configure git identity
+        run: |
+          git config user.name "architect-agent[bot]"
+          git config user.email "architect-agent[bot]@users.noreply.github.com"
+
+      - name: Build Architect event context
+        env:
+          GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          TRIGGER_TYPE: ${{ github.event.inputs.trigger_type || github.event.label.name }}
+          TARGET_NUM: ${{ github.event.inputs.target_number || github.event.issue.number }}
+        run: |
+          cat > /tmp/architect-context.md <<EOF
+          - **Repository:** ${{ github.repository }}
+          - **Event:** ${EVENT_NAME}
+          - **Trigger Type:** ${TRIGGER_TYPE}
+          - **Target Number:** ${TARGET_NUM}
+
+          ## Open Epics (ready)
+          $(gh issue list --label epic --label ready --json number,title --jq '.[] | "- #\(.number): \(.title)"' || true)
+
+          ## Open PRs awaiting review (CI passed)
+          $(gh pr list --state open --json number,title,headRefName,baseRefName,labels --jq '.[] | "- PR #\(.number) (\(.headRefName) -> \(.baseRefName)): \(.title)"' || true)
+
+          ## Open Questions (non-Epic)
+          $(gh issue list --label question --json number,title,labels --jq '.[] | select((.labels | map(.name) | index("epic")) == null) | "- #\(.number): \(.title)"' || true)
+          EOF
+
+      - name: Run Architect Agent
+        env:
+          GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+          AGENT_CMD: ${{ vars.AGENT_CMD }}
+        run: bash scripts/run-agent.sh architect /tmp/architect-context.md

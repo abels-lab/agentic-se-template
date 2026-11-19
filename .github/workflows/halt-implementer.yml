@@ -1,0 +1,43 @@
+name: Halt Implementer (Deterministic)
+
+on:
+  pull_request:
+    types: [labeled]
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  halt-and-redirect:
+    if: github.event.label.name == 'halt'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cancel active Implementer runs
+        env:
+          GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          RUN_IDS=$(gh run list --workflow=implementer.yml --limit=10 --json databaseId,status \
+            --jq '.[] | select(.status == "in_progress" or .status == "queued") | .databaseId')
+
+          for id in $RUN_IDS; do
+            echo "Cancelling implementer.yml run $id..."
+            gh run cancel "$id" || true
+          done
+
+      - name: Remove ephemeral halt label & re-dispatch Implementer
+        env:
+          GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+          IS_PR: ${{ github.event_name == 'pull_request' }}
+          TARGET_NUM: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: |
+          if [[ "$IS_PR" == "true" ]]; then
+            gh pr edit "$TARGET_NUM" --remove-label "halt" --add-label "changes-requested" || true
+          else
+            gh issue edit "$TARGET_NUM" --remove-label "halt" || true
+          fi
+
+          gh workflow run implementer.yml -f reason="halt_redirect_${TARGET_NUM}"

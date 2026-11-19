@@ -1,0 +1,43 @@
+# AgenticSE Label Taxonomy
+# Run `.github/workflows/setup-labels.yml` or `./scripts/sync-labels.sh` to sync these labels.
+
+# Type labels
+- name: epic
+  color: "7057ff"
+  description: "High-level feature decomposed by the Architect Agent (targets epic/<id>)"
+- name: bug
+  color: "d73a4a"
+  description: "Fast-track bug fix or small refinement (targets main directly)"
+
+# Lifecycle labels (mutually exclusive)
+- name: blocked
+  color: "cfd3d7"
+  description: "Waiting on one or more dependency PRs to merge"
+- name: ready
+  color: "0e8a16"
+  description: "Unblocked and eligible for the next agent to pick up"
+- name: in-progress
+  color: "1d76db"
+  description: "Claimed and actively being implemented"
+- name: review
+  color: "5319e7"
+  description: "PR open and awaiting Architect review (or Human + Vision review for Epics)"
+
+# Feedback & escalation labels
+- name: question
+  color: "fbca04"
+  description: "Specification unclear; awaiting clarification comment"
+- name: changes-requested
+  color: "d93f0b"
+  description: "PR requires fixes from CI failure or Architect review"
+- name: needs-human
+  color: "b60205"
+  description: "Retry cap exceeded or escalated; automation paused until human intervenes"
+
+# Ephemeral trigger/control labels (auto-removed by workflows)
+- name: kick-off
+  color: "006b75"
+  description: "Ephemeral trigger label placed on 1 issue to wake an idle Implementer"
+- name: halt
+  color: "e99695"
+  description: "Ephemeral control label to cancel an active Implementer run on drastic PR rework"

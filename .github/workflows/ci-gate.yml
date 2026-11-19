@@ -1,0 +1,78 @@
+name: CI Gate (Deterministic)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  actions: write
+
+env:
+  MAX_RETRIES: "3"
+
+jobs:
+  ci-gate:
+    # Skip final Epic -> main PRs (reviewed by Human + Vision Architect)
+    if: "!startsWith(github.head_ref, 'epic/')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mark linked issue as review on PR open
+        if: github.event.action == 'opened'
+        env:
+          GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          ISSUE_NUM=$(node -e '
+            const m = (process.env.PR_BODY || "").match(/(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)/i);
+            if (m) console.log(m[1]);
+          ')
+          if [[ -n "$ISSUE_NUM" ]]; then
+            gh issue edit "$ISSUE_NUM" --remove-label "in-progress" --remove-label "changes-requested" --add-label "review" || true
+          fi
+
+      - name: Run Project CI (Replace with your build/lint/test commands)
+        id: tests
+        continue-on-error: true
+        run: |
+          echo "Running project CI checks..."
+          # Example:
+          # npm ci && npm test
+          # pytest
+          if [[ -f scripts/resolve-dependencies.mjs ]]; then
+            node --check scripts/resolve-dependencies.mjs
+          fi
+
+      - name: CI Passed — Dispatch Architect Review
+        if: steps.tests.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run architect.yml \
+            -f trigger_type="pr_review" \
+            -f target_number="${{ github.event.pull_request.number }}"
+
+      - name: CI Failed — Enforce Retry Cap & Notify Implementer
+        if: steps.tests.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          FAIL_COUNT=$(gh pr view "$PR_NUM" --json comments --jq '[.comments[] | select(.body | contains("<!-- agentic-ci-fail -->"))] | length')
+          NEXT_COUNT=$((FAIL_COUNT + 1))
+
+          if [[ "$NEXT_COUNT" -gt "$MAX_RETRIES" ]]; then
+            gh pr edit "$PR_NUM" --remove-label "changes-requested" --add-label "needs-human" || true
+            gh pr comment "$PR_NUM" --body "<!-- agentic-ci-fail -->CI failed ${NEXT_COUNT} times (cap: ${MAX_RETRIES}). Labeled \`needs-human\` and paused automation."
+            exit 1
+          fi
+
+          gh pr edit "$PR_NUM" --add-label "changes-requested" || true
+          gh pr comment "$PR_NUM" --body "<!-- agentic-ci-fail -->CI check failed (attempt ${NEXT_COUNT}/${MAX_RETRIES}). Dispatching Implementer to fix."
+          gh workflow run implementer.yml \
+            -f reason="ci_failed_pr_${PR_NUM}"
+          exit 1

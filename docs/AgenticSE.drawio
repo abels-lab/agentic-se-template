@@ -1,0 +1,640 @@
+<mxfile host="app.diagrams.net" pages="3">
+  <diagram id="VwtJO2ywhb_XAN6DEBcb" name="Agentic infrastructure">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="c_desktop" value="&lt;b&gt;Antigravity Desktop&lt;/b&gt;&lt;br&gt;(Interactive)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#dae8fc;strokeColor=#6c8ebf;spacingTop=8;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="230" height="280" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_github" value="&lt;b&gt;GitHub + Configured Actions&lt;/b&gt;&lt;br&gt;(State Machine, CI &amp;amp; Event Bus)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#f5f5f5;strokeColor=#666666;spacingTop=8;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="340" y="40" width="520" height="780" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_agy" value="&lt;b&gt;Agy (Autonomous Execution)&lt;/b&gt;&lt;br&gt;(Event-Driven, Stateless, 1 per Role)" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;fillColor=#e1d5e7;strokeColor=#9673a6;spacingTop=8;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="930" y="40" width="420" height="780" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_vision" value="Vision Architect&lt;br&gt;Agent" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="130" y="125" width="50" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_human" value="Human" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="125" y="540" width="60" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_epics" value="&lt;b&gt;GitHub Epics&lt;/b&gt;&lt;br&gt;&lt;i&gt;epic/&amp;lt;id&amp;gt; branch&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="400" y="115" width="160" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_issues" value="&lt;b&gt;GitHub Issues&lt;/b&gt;&lt;br&gt;&lt;i&gt;dependencies, ready / start&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="630" y="290" width="180" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_prs" value="&lt;b&gt;Pull Requests&lt;/b&gt;&lt;br&gt;&lt;i&gt;→ epic/&amp;lt;id&amp;gt; (or main for bugs)&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="390" y="420" width="180" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_ci" value="&lt;b&gt;CI &amp;amp; Deterministic Actions&lt;/b&gt;&lt;br&gt;&lt;i&gt;(No LLM)&lt;/i&gt;&lt;br&gt;• Run tests &amp;amp; gate PR review&lt;br&gt;• Auto-unblock next issue on merge&lt;br&gt;• Mark Epic ready-for-review&lt;br&gt;• Cancel Implementer on halt&lt;br&gt;• Enforce retry cap (needs-human)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="390" y="545" width="420" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_bugs" value="&lt;b&gt;Bugs &amp;amp; Small Refinements&lt;/b&gt;&lt;br&gt;&lt;i&gt;fast-track → main&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="400" y="720" width="190" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_architect" value="Architect Agent" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="120" width="50" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_arch_note" value="&lt;b&gt;Architect Agent (1 at a time)&lt;/b&gt;&lt;br&gt;• Decomposes Epics into Issues &amp;amp; deps&lt;br&gt;• Creates epic/&amp;lt;id&amp;gt; branch&lt;br&gt;• Marks first issue ready + start&lt;br&gt;• Reviews &amp;amp; merges PRs (incl. bugs)&lt;br&gt;• Answers Implementer questions&lt;br&gt;• Comments on Epics if unclear&lt;br&gt;• Flags drastic rework (halt)" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=14;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;fontSize=11;fillColor=#ffffff;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="100" width="235" height="165" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_implementer" value="Implementer" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="480" width="50" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_impl_note" value="&lt;b&gt;Implementer (1 at a time)&lt;/b&gt;&lt;br&gt;• Fire-and-forget, no busy-waiting&lt;br&gt;• Drains actionable work:&lt;br&gt;&amp;nbsp;&amp;nbsp;PR fixes → bugs → ready issues&lt;br&gt;• Fresh context per task&lt;br&gt;• Posts questions on issue if unclear&lt;br&gt;• Can be cancelled via halt Action" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=14;align=left;verticalAlign=top;spacingLeft=8;spacingRight=8;spacingTop=6;fontSize=11;fillColor=#ffffff;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="1095" y="455" width="235" height="155" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="Talks to /&lt;br&gt;Reviews Epics" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;startArrow=classic;startFill=1;" edge="1" parent="1" source="n_human" target="n_vision">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="Creates / Refines /&lt;br&gt;Reviews" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;startArrow=classic;startFill=1;" edge="1" parent="1" source="n_vision" target="n_epics">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="Epic ready" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.35;entryX=0;entryY=0.35;" edge="1" parent="1" source="n_epics" target="n_architect">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760" y="138"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="Clarifications /&lt;br&gt;Ready for review" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;exitX=0;exitY=0.15;entryX=1;entryY=0.15;" edge="1" parent="1" source="n_architect" target="n_epics">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760" y="95"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="Decomposes &amp;amp;&lt;br&gt;marks ready / start" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0;exitY=0.7;entryX=1;entryY=0.25;" edge="1" parent="1" source="n_architect" target="n_issues">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="187"/>
+              <mxPoint x="900" y="306"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="Wakes on&lt;br&gt;start / ready" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.7;entryX=0;entryY=0.25;" edge="1" parent="1" source="n_issues" target="n_implementer">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="336"/>
+              <mxPoint x="900" y="504"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="Questions if unclear" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;exitX=0;exitY=0.1;entryX=0.75;entryY=1;" edge="1" parent="1" source="n_implementer" target="n_issues">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="950" y="490"/>
+              <mxPoint x="950" y="390"/>
+              <mxPoint x="765" y="390"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="Opens / Refines PR" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="n_implementer" target="n_prs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="750" y="528"/>
+              <mxPoint x="750" y="453"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" value="Triggers CI" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.35;exitY=1;entryX=0.15;entryY=0;" edge="1" parent="1" source="n_prs" target="n_ci">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" value="CI passed&lt;br&gt;(review PR)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.7;exitY=0;entryX=0.2;entryY=1;" edge="1" parent="1" source="n_ci" target="n_architect">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="684" y="515"/>
+              <mxPoint x="975" y="515"/>
+              <mxPoint x="975" y="250"/>
+              <mxPoint x="1020" y="250"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="CI failed / Halt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;strokeColor=#b85450;exitX=1;exitY=0.5;entryX=0;entryY=0.7;" edge="1" parent="1" source="n_ci" target="n_implementer">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="890" y="603"/>
+              <mxPoint x="890" y="547"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" value="Merge / Request&lt;br&gt;changes / Halt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;exitX=0;exitY=0.85;entryX=0.5;entryY=0;" edge="1" parent="1" source="n_architect" target="n_prs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="875" y="201"/>
+              <mxPoint x="875" y="260"/>
+              <mxPoint x="480" y="260"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="Files directly" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.75;entryX=0;entryY=0.5;" edge="1" parent="1" source="n_human" target="n_bugs">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="270" y="626"/>
+              <mxPoint x="270" y="750"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e14" value="Wakes directly" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="1" source="n_bugs" target="n_implementer">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1035" y="750"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="samc0XR_-dt_1eCwnkU4" name="Workflow">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="l_human" value="Human + Vision Architect&lt;br&gt;(Antigravity Desktop)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontSize=12;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="30" y="30" width="1520" height="145" as="geometry"/>
+        </mxCell>
+        <mxCell id="l_gh" value="GitHub Actions&lt;br&gt;(Event Bus, CI &amp;amp;&lt;br&gt;Deterministic Automation)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontSize=12;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="30" y="195" width="1520" height="155" as="geometry"/>
+        </mxCell>
+        <mxCell id="l_arch" value="Architect Agent&lt;br&gt;(Stateless, 1 at a time)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontSize=12;fontStyle=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="30" y="370" width="1520" height="330" as="geometry"/>
+        </mxCell>
+        <mxCell id="l_impl" value="Implementer&lt;br&gt;(Stateless, 1 at a time,&lt;br&gt;fresh context per task)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontSize=12;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="30" y="720" width="1520" height="310" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_discuss" value="Discuss vision,&lt;br&gt;goals &amp;amp; features" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="240" y="70" width="145" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_create_epic" value="Create Epic &amp;amp;&lt;br&gt;mark as ready" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="435" y="70" width="145" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_file_bug" value="File bug / small&lt;br&gt;refinement" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="640" y="70" width="145" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_clarify_epic" value="Answer Architect&lt;br&gt;clarification /&lt;br&gt;resolve escalation" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="900" y="70" width="170" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_review_epic" value="Review Epic PR&lt;br&gt;(epic/&amp;lt;id&amp;gt; → main)&lt;br&gt;&amp;amp; merge" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="70" width="180" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_bus" value="&lt;b&gt;Event Bus &amp;amp; Trigger Action&lt;/b&gt;&lt;br&gt;Wakes Architect or Implementer (concurrency = 1 per role)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="240" y="220" width="520" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_ci_gate" value="&lt;b&gt;CI Gate&lt;/b&gt;&lt;br&gt;Pass → wake Architect&lt;br&gt;Fail → wake Implementer" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="800" y="215" width="195" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_det_unblock" value="&lt;b&gt;Deterministic Action (No LLM)&lt;/b&gt;&lt;br&gt;On merge: unblock next issue;&lt;br&gt;if all done → Epic ready-for-review" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1030" y="215" width="240" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_det_halt" value="&lt;b&gt;Halt Action (No LLM)&lt;/b&gt;&lt;br&gt;Cancel active Implementer run&lt;br&gt;on drastic rework; enforce retry cap" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="215" width="225" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_arch_start" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="240" y="515" width="34" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_arch_gw" value="Event?" style="rhombus;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="315" y="502" width="60" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_decompose" value="Decompose Epic into&lt;br&gt;Issues &amp;amp; dependencies;&lt;br&gt;create epic/&amp;lt;id&amp;gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="435" y="395" width="175" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_epic_clear" value="Clear?" style="rhombus;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="655" y="400" width="56" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_mark_start" value="Mark issues ready &amp;amp;&lt;br&gt;first issue start" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="770" y="395" width="160" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_epic_q" value="Comment on Epic&lt;br&gt;(needs-clarification)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="980" y="395" width="165" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_review_pr" value="Review PR&lt;br&gt;(CI passed)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="435" y="505" width="130" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_pr_ok" value="OK?" style="rhombus;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="610" y="505" width="56" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_merge_pr" value="Merge into epic/&amp;lt;id&amp;gt;&lt;br&gt;(or main for bug)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="730" y="480" width="165" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_req_changes" value="Request changes&lt;br&gt;(+ halt if drastic;&lt;br&gt;or needs-human on cap)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="730" y="555" width="195" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_proc_q" value="Process Implementer&lt;br&gt;question" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="435" y="625" width="155" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_write_ans" value="Write answer /&lt;br&gt;refine issue" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="645" y="625" width="145" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_arch_end" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#1a1a1a;strokeColor=#1a1a1a;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1460" y="515" width="34" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_impl_start" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#1a1a1a;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="240" y="845" width="34" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_impl_gw" value="Task?" style="rhombus;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="315" y="832" width="60" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_read_issue" value="Read issue / bug" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="435" y="750" width="135" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_issue_clear" value="Clear?" style="rhombus;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="615" y="750" width="56" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_impl_pr" value="Implement &amp;amp; open PR&lt;br&gt;(→ epic/&amp;lt;id&amp;gt; or main)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="730" y="745" width="175" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_write_q" value="Write questions&lt;br&gt;on issue" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="730" y="830" width="145" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_refine_pr" value="Refine PR / fix CI&lt;br&gt;&amp;amp; push" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="435" y="920" width="160" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_more_work" value="More&lt;br&gt;ready?" style="rhombus;whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="830" width="65" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_dispatch_next" value="Trigger fresh&lt;br&gt;Implementer run" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="750" width="145" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_impl_end" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#1a1a1a;strokeColor=#1a1a1a;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="1460" y="845" width="34" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="we1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="w_discuss" target="w_create_epic">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we2" value="Epic ready" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=1;entryX=0.52;entryY=0;" edge="1" parent="1" source="w_create_epic" target="w_bus">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we3" value="Bug issue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=1;entryX=0.9;entryY=0;" edge="1" parent="1" source="w_file_bug" target="w_bus">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we4" value="Updated /&lt;br&gt;answered" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;exitX=0;exitY=0.75;entryX=0.75;entryY=0;" edge="1" parent="1" source="w_clarify_epic" target="w_bus">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="850" y="119"/>
+              <mxPoint x="850" y="185"/>
+              <mxPoint x="630" y="185"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we5" value="All issues done&lt;br&gt;(ready-for-review)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.7;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="w_det_unblock" target="w_review_epic">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1198" y="170"/>
+              <mxPoint x="1270" y="170"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we6" value="Retry cap&lt;br&gt;(needs-human)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;strokeColor=#b85450;exitX=0.3;exitY=0;entryX=0.75;entryY=1;" edge="1" parent="1" source="w_det_halt" target="w_clarify_epic">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1368" y="160"/>
+              <mxPoint x="1028" y="160"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we7" value="Wake Architect" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.1;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="w_bus" target="w_arch_start">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="292" y="330"/>
+              <mxPoint x="257" y="330"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="w_arch_start" target="w_arch_gw">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we9" value="Epic ready" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0;entryY=0.5;" edge="1" parent="1" source="w_arch_gw" target="w_decompose">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="w_decompose" target="w_epic_clear">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we11" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="w_epic_clear" target="w_mark_start">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we12" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="w_epic_clear" target="w_epic_q">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="683" y="378"/>
+              <mxPoint x="1062" y="378"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we13" value="start label" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;exitX=0.3;exitY=0;entryX=0.75;entryY=1;" edge="1" parent="1" source="w_mark_start" target="w_bus">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="818" y="340"/>
+              <mxPoint x="630" y="340"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we14" value="Notify Human" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;strokeColor=#b85450;exitX=0.2;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="w_epic_q" target="w_clarify_epic">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1013" y="185"/>
+              <mxPoint x="985" y="185"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.7;entryX=0.5;entryY=0;" edge="1" parent="1" source="w_mark_start" target="w_arch_end">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1477" y="437"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="w_epic_q" target="w_arch_end">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1477" y="425"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we17" value="PR (CI OK)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="w_arch_gw" target="w_review_pr">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="w_review_pr" target="w_pr_ok">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we19" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0;entryY=0.5;" edge="1" parent="1" source="w_pr_ok" target="w_merge_pr">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we20" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="w_pr_ok" target="w_req_changes">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we21" value="PR merged" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;exitX=1;exitY=0.5;entryX=0.35;entryY=1;" edge="1" parent="1" source="w_merge_pr" target="w_det_unblock">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1114" y="508"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we22" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.75;entryX=0;entryY=0.5;" edge="1" parent="1" source="w_merge_pr" target="w_arch_end">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we23" value="Changes / halt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;strokeColor=#b85450;exitX=1;exitY=0.3;entryX=0.5;entryY=1;" edge="1" parent="1" source="w_req_changes" target="w_det_halt">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1412" y="573"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.7;entryX=0.2;entryY=0.9;" edge="1" parent="1" source="w_req_changes" target="w_arch_end">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1467" y="597"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we25" value="Question" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="w_arch_gw" target="w_proc_q">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we26" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="w_proc_q" target="w_write_ans">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we27" value="Answer / ready" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;exitX=0.5;exitY=1;entryX=0.3;entryY=1;" edge="1" parent="1" source="w_write_ans" target="w_bus">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="718" y="692"/>
+              <mxPoint x="210" y="692"/>
+              <mxPoint x="210" y="320"/>
+              <mxPoint x="396" y="320"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="1" source="w_write_ans" target="w_arch_end">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1477" y="653"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we29" value="Wake Implementer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.04;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="w_bus" target="w_impl_start">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="260" y="310"/>
+              <mxPoint x="195" y="310"/>
+              <mxPoint x="195" y="862"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we30" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="w_impl_start" target="w_impl_gw">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we31" value="Ready / bug" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0;entryY=0.5;" edge="1" parent="1" source="w_impl_gw" target="w_read_issue">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we32" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="w_read_issue" target="w_issue_clear">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we33" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="w_issue_clear" target="w_impl_pr">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we34" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="w_issue_clear" target="w_write_q">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we35" value="PR opened" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;exitX=0.8;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="w_impl_pr" target="w_ci_gate">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="870" y="710"/>
+              <mxPoint x="960" y="710"/>
+              <mxPoint x="960" y="315"/>
+              <mxPoint x="898" y="315"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we36" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="w_impl_pr" target="w_more_work">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we37" value="Comment on issue" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;exitX=0.5;exitY=1;entryX=0.2;entryY=1;" edge="1" parent="1" source="w_write_q" target="w_bus">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="803" y="905"/>
+              <mxPoint x="175" y="905"/>
+              <mxPoint x="175" y="325"/>
+              <mxPoint x="344" y="325"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we38" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="w_write_q" target="w_more_work">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we39" value="PR feedback /&lt;br&gt;CI fail" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="w_impl_gw" target="w_refine_pr">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we40" value="PR updated" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;exitX=0.7;exitY=1;entryX=0.75;entryY=1;" edge="1" parent="1" source="w_refine_pr" target="w_ci_gate">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="547" y="1005"/>
+              <mxPoint x="947" y="1005"/>
+              <mxPoint x="947" y="305"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we41" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0.5;entryY=1;" edge="1" parent="1" source="w_refine_pr" target="w_more_work">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we42" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.5;exitY=0;entryX=0;entryY=0.5;" edge="1" parent="1" source="w_more_work" target="w_dispatch_next">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we43" value="workflow_dispatch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;exitX=0.5;exitY=0;entryX=0.6;entryY=1;" edge="1" parent="1" source="w_dispatch_next" target="w_bus">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1223" y="710"/>
+              <mxPoint x="1320" y="710"/>
+              <mxPoint x="1320" y="330"/>
+              <mxPoint x="552" y="330"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="we44" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="w_dispatch_next" target="w_impl_end">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we45" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="w_more_work" target="w_impl_end">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="we46" value="Wake next role" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="w_ci_gate" target="w_bus">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="gh_blueprint_tab_3" name="GitHub Blueprint">
+    <mxGraphModel grid="1" page="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="c_labels" value="1. Label Taxonomy" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontSize=13;fontStyle=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="30" y="30" width="740" height="260" as="geometry"/>
+        </mxCell>
+        <mxCell id="b_lbl_type" value="&lt;b&gt;Type Labels&lt;/b&gt;&lt;br&gt;• &lt;code&gt;epic&lt;/code&gt; — High-level feature (wakes Architect when &lt;code&gt;ready&lt;/code&gt;)&lt;br&gt;• &lt;code&gt;bug&lt;/code&gt; — Fast-track fix / small refinement (targets &lt;code&gt;main&lt;/code&gt;)&lt;br&gt;• &lt;i&gt;(none)&lt;/i&gt; — Standard decomposed Epic issue (targets &lt;code&gt;epic/&amp;lt;id&amp;gt;&lt;/code&gt;)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="70" width="340" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="b_lbl_life" value="&lt;b&gt;Lifecycle Labels (mutually exclusive)&lt;/b&gt;&lt;br&gt;• &lt;code&gt;blocked&lt;/code&gt; — Waiting on dependency PR to merge&lt;br&gt;• &lt;code&gt;ready&lt;/code&gt; — Unblocked, eligible for Implementer&lt;br&gt;• &lt;code&gt;in-progress&lt;/code&gt; — Claimed by active Implementer&lt;br&gt;• &lt;code&gt;review&lt;/code&gt; — PR open; Architect (or Human for Epic) reviewing" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="410" y="70" width="340" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="b_lbl_fb" value="&lt;b&gt;Feedback &amp;amp; Escalation&lt;/b&gt;&lt;br&gt;• &lt;code&gt;question&lt;/code&gt; — Unclear spec; awaiting answer&lt;br&gt;• &lt;code&gt;changes-requested&lt;/code&gt; — PR needs fixes (CI fail or review)&lt;br&gt;• &lt;code&gt;needs-human&lt;/code&gt; — Retry cap (3) hit; automation paused" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="180" width="340" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="b_lbl_ctrl" value="&lt;b&gt;Trigger / Control (ephemeral, auto-removed)&lt;/b&gt;&lt;br&gt;• &lt;code&gt;kick-off&lt;/code&gt; — Applied to 1 issue to wake idle Implementer&lt;br&gt;• &lt;code&gt;halt&lt;/code&gt; — Cancels active Implementer run on drastic PR rework&lt;br&gt;&amp;nbsp;&amp;nbsp;and re-dispatches it onto the &lt;code&gt;changes-requested&lt;/code&gt; PR" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="410" y="180" width="340" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_branch" value="2. Branching Strategy" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontSize=13;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="800" y="30" width="750" height="260" as="geometry"/>
+        </mxCell>
+        <mxCell id="b_br_main" value="&lt;b&gt;&lt;code&gt;main&lt;/code&gt;&lt;/b&gt; (protected)&lt;br&gt;• Epic PRs merged by Human + Vision Architect&lt;br&gt;• Bug PRs merged by Architect (after CI)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="830" y="80" width="260" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="b_br_epic" value="&lt;b&gt;&lt;code&gt;epic/&amp;lt;id&amp;gt;&lt;/code&gt;&lt;/b&gt; (integration branch)&lt;br&gt;• Created by Architect during decompose&lt;br&gt;• Implementer PRs merge here" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="80" width="340" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="b_br_issue" value="&lt;b&gt;&lt;code&gt;issue/&amp;lt;id&amp;gt;&lt;/code&gt;&lt;/b&gt;&lt;br&gt;• Branched off &lt;code&gt;epic/&amp;lt;id&amp;gt;&lt;/code&gt;&lt;br&gt;• PR → &lt;code&gt;epic/&amp;lt;id&amp;gt;&lt;/code&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="190" width="340" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="b_br_bug" value="&lt;b&gt;&lt;code&gt;bug/&amp;lt;id&amp;gt;&lt;/code&gt;&lt;/b&gt; (fast-track)&lt;br&gt;• Branched off &lt;code&gt;main&lt;/code&gt;&lt;br&gt;• PR → &lt;code&gt;main&lt;/code&gt; (Architect reviews)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="830" y="190" width="260" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="be1" value="Architect creates" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=1;exitY=0.3;entryX=0;entryY=0.3;" edge="1" parent="1" source="b_br_main" target="b_br_epic">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="be2" value="Final Epic PR (Human)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;exitX=0;exitY=0.7;entryX=1;entryY=0.7;" edge="1" parent="1" source="b_br_epic" target="b_br_main">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="be3" value="Branch / PR" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;startArrow=classic;startFill=1;" edge="1" parent="1" source="b_br_epic" target="b_br_issue">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="be4" value="Branch / PR" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;startArrow=classic;startFill=1;" edge="1" parent="1" source="b_br_main" target="b_br_bug">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_sm" value="3. Issue Lifecycle State Machine" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontSize=13;fontStyle=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="30" y="315" width="1520" height="370" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_blocked" value="blocked" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="70" y="440" width="130" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_ready" value="ready" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="290" y="440" width="130" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_inprog" value="in-progress" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="540" y="440" width="140" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_review" value="review" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="820" y="440" width="130" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_merged" value="Merged / Closed" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#d5e8d4;strokeColor=#82b366;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="440" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_epic_rev" value="Epic → review&lt;br&gt;(Human + Vision)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1350" y="435" width="170" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_question" value="question" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="420" y="585" width="140" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_changes" value="changes-requested" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="800" y="585" width="170" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_human" value="needs-human&lt;br&gt;(automation paused)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fontStyle=1;fillColor=#f8cecc;strokeColor=#b85450;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="585" width="175" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="se1" value="Dep PR merged&lt;br&gt;(deterministic)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="s_blocked" target="s_ready">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="se2" value="kick-off OR drain loop&lt;br&gt;(removes kick-off)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="s_ready" target="s_inprog">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="se3" value="PR opened&lt;br&gt;(Implementer / Action)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="s_inprog" target="s_review">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="se4" value="CI pass +&lt;br&gt;Architect approves" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="s_review" target="s_merged">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="se5" value="All Epic issues&lt;br&gt;closed (auto)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;" edge="1" parent="1" source="s_merged" target="s_epic_rev">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="se6" value="Unclear spec" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.25;exitY=1;entryX=0.75;entryY=0;" edge="1" parent="1" source="s_inprog" target="s_question">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="se7" value="Architect answers&lt;br&gt;(+ kick-off if idle)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.25;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="s_question" target="s_ready">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="se8" value="CI fail OR&lt;br&gt;Architect requests&lt;br&gt;(+ halt if drastic)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.35;exitY=1;entryX=0.35;entryY=0;" edge="1" parent="1" source="s_review" target="s_changes">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="se9" value="Implementer&lt;br&gt;pushes fix" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;exitX=0.7;exitY=0;entryX=0.7;entryY=1;" edge="1" parent="1" source="s_changes" target="s_review">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="se10" value="Retry cap (&amp;gt;3)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;strokeColor=#b85450;" edge="1" parent="1" source="s_changes" target="s_human">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="se11" value="Retry cap (&amp;gt;3)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;labelBackgroundColor=#FFFFFF;strokeWidth=1.5;dashed=1;strokeColor=#b85450;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="s_question" target="s_human">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="490" y="665"/>
+              <mxPoint x="1208" y="665"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c_act" value="4. GitHub Actions Workflows (Deterministic vs. AI Agents)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=12;spacingTop=8;fontSize=13;fontStyle=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="30" y="710" width="1520" height="330" as="geometry"/>
+        </mxCell>
+        <mxCell id="a_ci" value="&lt;b&gt;&lt;code&gt;ci-gate.yml&lt;/code&gt; (Deterministic)&lt;/b&gt;&lt;br&gt;&lt;i&gt;Trigger:&lt;/i&gt; &lt;code&gt;pull_request&lt;/code&gt; (opened / synchronize)&lt;br&gt;• Sets issue label to &lt;code&gt;review&lt;/code&gt; on open&lt;br&gt;• Runs build, lint &amp;amp; tests&lt;br&gt;• &lt;b&gt;Pass:&lt;/b&gt; dispatches &lt;code&gt;architect.yml&lt;/code&gt;&lt;br&gt;• &lt;b&gt;Fail:&lt;/b&gt; adds &lt;code&gt;changes-requested&lt;/code&gt; (+ retry count) &amp;amp; dispatches &lt;code&gt;implementer.yml&lt;/code&gt;" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="50" y="755" width="470" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="a_merge" value="&lt;b&gt;&lt;code&gt;on-merge.yml&lt;/code&gt; (Deterministic)&lt;/b&gt;&lt;br&gt;&lt;i&gt;Trigger:&lt;/i&gt; &lt;code&gt;pull_request&lt;/code&gt; (closed &amp;amp; merged)&lt;br&gt;• Closes linked issue; scans &lt;code&gt;blocked&lt;/code&gt; issues&lt;br&gt;• Flips unblocked issues → &lt;code&gt;ready&lt;/code&gt; (adds &lt;code&gt;kick-off&lt;/code&gt; if Implementer idle)&lt;br&gt;• If all Epic issues closed → labels Epic &lt;code&gt;review&lt;/code&gt; &amp;amp; opens &lt;code&gt;epic/&amp;lt;id&amp;gt; → main&lt;/code&gt; PR" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="555" y="755" width="470" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="a_halt" value="&lt;b&gt;&lt;code&gt;halt-implementer.yml&lt;/code&gt; (Deterministic)&lt;/b&gt;&lt;br&gt;&lt;i&gt;Trigger:&lt;/i&gt; &lt;code&gt;labeled&lt;/code&gt; (&lt;code&gt;halt&lt;/code&gt;)&lt;br&gt;• Finds running &lt;code&gt;implementer.yml&lt;/code&gt; &amp;amp; cancels via &lt;code&gt;gh run cancel&lt;/code&gt;&lt;br&gt;• Removes &lt;code&gt;halt&lt;/code&gt; label&lt;br&gt;• Dispatches fresh &lt;code&gt;implementer.yml&lt;/code&gt; targeting the &lt;code&gt;changes-requested&lt;/code&gt; PR" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="755" width="470" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="a_arch" value="&lt;b&gt;&lt;code&gt;architect.yml&lt;/code&gt; (AI Agent — &lt;code&gt;concurrency: architect&lt;/code&gt;)&lt;/b&gt;&lt;br&gt;&lt;i&gt;Trigger:&lt;/i&gt; &lt;code&gt;epic&lt;/code&gt;+&lt;code&gt;ready&lt;/code&gt;, CI-passed PR (&lt;code&gt;review&lt;/code&gt;), or &lt;code&gt;question&lt;/code&gt; comment&lt;br&gt;• &lt;b&gt;Epic ready:&lt;/b&gt; creates &lt;code&gt;epic/&amp;lt;id&amp;gt;&lt;/code&gt;, decomposes issues (&lt;code&gt;ready&lt;/code&gt; / &lt;code&gt;blocked&lt;/code&gt;), puts &lt;code&gt;kick-off&lt;/code&gt; on 1 issue (or comments &lt;code&gt;question&lt;/code&gt; on Epic)&lt;br&gt;• &lt;b&gt;PR review:&lt;/b&gt; merges PR, OR labels &lt;code&gt;changes-requested&lt;/code&gt; (+ &lt;code&gt;halt&lt;/code&gt; if drastic / &lt;code&gt;needs-human&lt;/code&gt; on cap)&lt;br&gt;• &lt;b&gt;Question:&lt;/b&gt; answers &amp;amp; flips issue back to &lt;code&gt;ready&lt;/code&gt; (+ &lt;code&gt;kick-off&lt;/code&gt; if idle)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.2;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="50" y="895" width="720" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="a_impl" value="&lt;b&gt;&lt;code&gt;implementer.yml&lt;/code&gt; (AI Agent — &lt;code&gt;concurrency: implementer&lt;/code&gt;)&lt;/b&gt;&lt;br&gt;&lt;i&gt;Trigger:&lt;/i&gt; &lt;code&gt;kick-off&lt;/code&gt;, &lt;code&gt;bug&lt;/code&gt;+&lt;code&gt;ready&lt;/code&gt;, &lt;code&gt;changes-requested&lt;/code&gt;, or &lt;code&gt;workflow_dispatch&lt;/code&gt;&lt;br&gt;• Queries board in priority order: &lt;b&gt;1)&lt;/b&gt; &lt;code&gt;changes-requested&lt;/code&gt; → &lt;b&gt;2)&lt;/b&gt; &lt;code&gt;bug&lt;/code&gt;+&lt;code&gt;ready&lt;/code&gt; → &lt;b&gt;3)&lt;/b&gt; &lt;code&gt;ready&lt;/code&gt;&lt;br&gt;• Claims 1 item (&lt;code&gt;in-progress&lt;/code&gt;, removes &lt;code&gt;kick-off&lt;/code&gt;), implements &amp;amp; opens PR (or posts &lt;code&gt;question&lt;/code&gt;)&lt;br&gt;• On exit: if more actionable work exists, triggers &lt;code&gt;workflow_dispatch&lt;/code&gt; for a &lt;b&gt;fresh context&lt;/b&gt; run" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingRight=10;spacingTop=8;fontSize=11;fillColor=#ffffff;strokeColor=#4d4d4d;strokeWidth=1.2;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="805" y="895" width="725" height="125" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

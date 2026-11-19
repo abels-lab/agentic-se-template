@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  parseDependencies,
+  parseParentEpic,
+  parseClosingIssue,
+  findUnblockedIssues,
+} from "./resolve-dependencies.mjs";
+
+test("parseDependencies extracts single and multiple dependencies", () => {
+  const body = `
+    Epic: #5
+    Depends on #10, #11
+    - Blocked by: #12
+  `;
+  assert.deepEqual(parseDependencies(body), [10, 11, 12]);
+});
+
+test("parseParentEpic extracts parent epic number", () => {
+  assert.equal(parseParentEpic("Epic: #42\nSome text"), 42);
+  assert.equal(parseParentEpic("Parent Epic: #7"), 7);
+  assert.equal(parseParentEpic("No epic here"), null);
+});
+
+test("parseClosingIssue extracts linked issue from PR body", () => {
+  assert.equal(parseClosingIssue("Implements feature\n\nCloses #19"), 19);
+  assert.equal(parseClosingIssue("Fixes #3"), 3);
+  assert.equal(parseClosingIssue("No link"), null);
+});
+
+test("findUnblockedIssues returns only issues whose dependencies are all closed", () => {
+  const blocked = [
+    { number: 20, body: "Depends on #10" },
+    { number: 21, body: "Depends on #10, #11" },
+    { number: 22, body: "No explicit dependency listed" },
+  ];
+  const closed = new Set([10]);
+  assert.deepEqual(findUnblockedIssues(blocked, closed), [20]);
+
+  closed.add(11);
+  assert.deepEqual(findUnblockedIssues(blocked, closed), [20, 21]);
+});

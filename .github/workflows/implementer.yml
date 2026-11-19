@@ -1,0 +1,105 @@
+name: Implementer Agent (AI)
+
+on:
+  issues:
+    types: [labeled]
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Wake reason (e.g. drain_next, ci_failed, halt_redirect)"
+        required: false
+        default: "manual"
+
+# Strictly 1 Implementer Agent running at a time
+concurrency:
+  group: agentic-implementer
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  implementer:
+    # Wake on:
+    # - workflow_dispatch (drain loop / CI fail / halt redirect)
+    # - `kick-off` label on an issue
+    # - `bug` issue labeled `ready` (or `ready` issue labeled `bug`)
+    # - `changes-requested` label on a PR or issue
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.label.name == 'kick-off' ||
+      github.event.label.name == 'changes-requested' ||
+      (github.event_name == 'issues' &&
+        ((github.event.label.name == 'ready' && contains(github.event.issue.labels.*.name, 'bug')) ||
+         (github.event.label.name == 'bug' && contains(github.event.issue.labels.*.name, 'ready'))))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Configure git identity
+        run: |
+          git config user.name "implementer-agent[bot]"
+          git config user.email "implementer-agent[bot]@users.noreply.github.com"
+
+      - name: Query actionable work in priority order
+        id: board
+        env:
+          GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          CHANGES_PRS=$(gh pr list --state open --label changes-requested --json number,title,headRefName,baseRefName --jq '.[] | "- PR #\(.number) (\(.headRefName) -> \(.baseRefName)): \(.title)"' || true)
+          BUG_ISSUES=$(gh issue list --state open --label bug --label ready --json number,title --jq '.[] | "- #\(.number): \(.title)"' || true)
+          READY_ISSUES=$(gh issue list --state open --label ready --json number,title,labels --jq '.[] | select((.labels | map(.name) | index("epic")) == null and (.labels | map(.name) | index("bug")) == null) | "- #\(.number): \(.title)"' || true)
+
+          if [[ -z "$CHANGES_PRS" && -z "$BUG_ISSUES" && -z "$READY_ISSUES" ]]; then
+            echo "has_work=false" >> "$GITHUB_OUTPUT"
+            echo "No actionable work found on the board. Exiting cleanly."
+            exit 0
+          fi
+
+          echo "has_work=true" >> "$GITHUB_OUTPUT"
+          cat > /tmp/implementer-context.md <<EOF
+          - **Repository:** ${{ github.repository }}
+          - **Wake Trigger:** ${{ github.event_name }} (${{ github.event.inputs.reason || github.event.label.name }})
+
+          Pick **EXACTLY ONE** highest-priority item below (1 > 2 > 3), complete it, and exit:
+
+          ### 1. PRs needing fixes (\`changes-requested\`)
+          ${CHANGES_PRS:-_None_}
+
+          ### 2. Fast-track Bugs (\`bug\` + \`ready\`, target \`main\`)
+          ${BUG_ISSUES:-_None_}
+
+          ### 3. Ready Epic Issues (\`ready\`, target \`epic/<id>\`)
+          ${READY_ISSUES:-_None_}
+          EOF
+
+      - name: Run Implementer Agent (fresh context for 1 task)
+        if: steps.board.outputs.has_work == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+          AGENT_CMD: ${{ vars.AGENT_CMD }}
+        run: bash scripts/run-agent.sh implementer /tmp/implementer-context.md
+
+      - name: Drain Loop — Dispatch fresh run if more actionable work remains
+        if: steps.board.outputs.has_work == 'true' && vars.AGENT_CMD != ''
+        env:
+          GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          REMAINING_PRS=$(gh pr list --state open --label changes-requested --json number --jq 'length')
+          REMAINING_ISSUES=$(gh issue list --state open --label ready --json number,labels --jq '[.[] | select((.labels | map(.name) | index("epic")) == null)] | length')
+          TOTAL=$((REMAINING_PRS + REMAINING_ISSUES))
+
+          if [[ "$TOTAL" -gt 0 ]]; then
+            echo "Found ${TOTAL} remaining actionable item(s). Dispatching a fresh Implementer run..."
+            gh workflow run implementer.yml -f reason="drain_next"
+          else
+            echo "Board drained. Implementer going idle."
+          fi
