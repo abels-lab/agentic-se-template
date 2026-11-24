@@ -51,6 +51,9 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           TRIGGER_TYPE: ${{ github.event.inputs.trigger_type || github.event.label.name }}
           TARGET_NUM: ${{ github.event.inputs.target_number || github.event.issue.number }}
+          GH_PROMPT_DISABLED: "1"
+          GH_NO_UPDATE_NOTIFIER: "1"
+          NO_COLOR: "1"
         run: |
           cat > /tmp/architect-context.md <<EOF
           - **Repository:** ${{ github.repository }}
@@ -68,8 +71,26 @@ jobs:
           $(gh issue list --label question --json number,title,labels --jq '.[] | select((.labels | map(.name) | index("epic")) == null) | "- #\(.number): \(.title)"' || true)
           EOF
 
+          if [[ -n "${TARGET_NUM}" ]]; then
+            {
+              echo ""
+              echo "## Pre-fetched Target Details (#${TARGET_NUM})"
+              if [[ "${TRIGGER_TYPE}" == "pr_review" ]]; then
+                gh pr view "${TARGET_NUM}" --json number,title,url,headRefName,baseRefName,labels,body \
+                  --jq '"### PR #\(.number): \(.title)\n- **URL:** \(.url)\n- **Branch:** \(.headRefName) -> \(.baseRefName)\n- **Labels:** \([.labels[].name] | join(", "))\n\n#### Body\n\(.body // "_Empty_")\n"' || true
+              else
+                gh issue view "${TARGET_NUM}" --json number,title,url,labels,state,body \
+                  --jq '"### Issue #\(.number): \(.title)\n- **URL:** \(.url)\n- **State:** \(.state)\n- **Labels:** \([.labels[].name] | join(", "))\n\n#### Body\n\(.body // "_Empty_")\n"' || true
+              fi
+            } >> /tmp/architect-context.md
+          fi
+
       - name: Run Architect Agent
         env:
           GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
-          AGENT_CMD: ${{ vars.AGENT_CMD }}
+          AGENT_CMD: ${{ vars.AGENT_CMD_HYDROGEN || vars.AGENT_CMD }}
+          GH_PROMPT_DISABLED: "1"
+          GH_NO_UPDATE_NOTIFIER: "1"
+          NO_COLOR: "1"
+          CI: "true"
         run: bash scripts/run-agent.sh architect /tmp/architect-context.md

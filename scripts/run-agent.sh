@@ -42,6 +42,10 @@ trap 'rm -f "$PROMPT_FILE"' EXIT
 
 export ROLE
 export PROMPT_FILE
+export GH_PROMPT_DISABLED=1
+export GH_NO_UPDATE_NOTIFIER=1
+export NO_COLOR=1
+export CI=true
 
 if [[ -z "${AGENT_CMD:-}" ]]; then
   echo "::warning::AGENT_CMD is not configured. Running in dry-run mode (set repo variable AGENT_CMD to invoke your Agy/agent CLI)."

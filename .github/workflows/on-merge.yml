@@ -1,4 +1,4 @@
-name: On PR Merge (Deterministic)
+name: On PR Merge (Deterministic State Machine)
 
 on:
   pull_request:
@@ -8,21 +8,42 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
-  actions: read
+  actions: write
 
 jobs:
   unblock-and-advance:
-    if: github.event.pull_request.merged == true && !startsWith(github.head_ref, 'epic/')
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "20"
 
-      - name: Unblock dependent issues & check Epic completion
+      - name: Run Dependency Resolution & Epic Completion Engine
         env:
           GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
           PR_BODY: ${{ github.event.pull_request.body }}
         run: node scripts/resolve-dependencies.mjs
+
+      - name: Flag conflicted sibling PRs for Implementer
+        env:
+          GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          sleep 5
+          CONFLICTED=$(gh pr list --base "$BASE_REF" --state open --json number,mergeable,labels \
+            --jq '.[] | select(.mergeable == "CONFLICTING" and ([.labels[].name] | (index("changes-requested") | not) and (index("needs-human") | not))) | .number')
+          if [ -n "$CONFLICTED" ]; then
+            for PR_NUM in $CONFLICTED; do
+              echo "Flagging conflicted sibling PR #$PR_NUM"
+              gh pr comment "$PR_NUM" --body "Merge conflict detected after a sibling PR merged into \`$BASE_REF\`. Flagging \`changes-requested\` so Implementer resolves the conflict."
+              gh pr edit "$PR_NUM" --add-label "changes-requested"
+            done
+            gh workflow run implementer.yml -f reason="merge_conflict_${BASE_REF}"
+          else
+            echo "No conflicted sibling PRs targeting $BASE_REF."
+          fi

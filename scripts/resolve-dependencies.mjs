@@ -4,18 +4,20 @@
  *
  * Parses issue bodies for:
  *   - Dependencies: `Depends on #12`, `Depends on #12, #13`, `Blocked by #12`
- *   - Parent Epic:  `Epic: #5` or `Parent Epic: #5`
+ *   - Parent Epic:  `Epic: #5`, `Parent Epic: #5`, or `Part of #5`
  *
  * Pure helper functions are exported for unit testing.
  * When executed directly (`node scripts/resolve-dependencies.mjs`), it uses
  * `gh` CLI to:
- *   1. Inspect all open `blocked` issues and flip any whose dependencies are
+ *   1. Close the merged PR's linked issue if it is still `OPEN` (e.g. when
+ *      merged into a non-default `epic/*` integration branch).
+ *   2. Inspect all open `blocked` issues and flip any whose dependencies are
  *      all closed from `blocked` -> `ready`.
- *   2. If at least one issue became `ready` and no `implementer.yml` run is
+ *   3. If at least one issue became `ready` and no `implementer.yml` run is
  *      currently queued/in_progress, add `kick-off` to the first unblocked issue.
- *   3. If a parent Epic is referenced by the merged issue, check whether all
+ *   4. If a parent Epic is referenced by the merged issue, check whether all
  *      child issues of that Epic are closed. If so, label the Epic `review` and
- *      open the `epic/<id> -> main` PR (if not already open).
+ *      open the `epic/<id>* -> main` PR (if not already open).
  */
 
 import { execFileSync } from "node:child_process";
@@ -44,9 +46,10 @@ export function parseDependencies(body = "") {
  * Extract the parent Epic issue number from lines like:
  *   Epic: #5
  *   Parent Epic: #5
+ *   Part of #5
  */
 export function parseParentEpic(body = "") {
-  const match = body.match(/^\s*(?:[-*]\s*)?(?:parent\s+)?epic\s*:?\s*#(\d+)/im);
+  const match = body.match(/^\s*(?:[-*]\s*)?(?:(?:parent\s+)?epic|part\s+of)\s*:?\s*#(\d+)/im);
   return match ? Number(match[1]) : null;
 }
 
@@ -71,6 +74,38 @@ export function findUnblockedIssues(blockedIssues, closedIssueNumbers) {
     }
   }
   return unblocked;
+}
+
+/**
+ * Parse `git ls-remote --heads origin "epic/<id>*"` output and return the
+ * matching Epic branch name (`epic/<id>` or `epic/<id>-<slug>`), falling back
+ * to `epic/<id>`.
+ */
+export function parseEpicBranchFromLsRemote(output = "", epicNumber) {
+  const exact = `epic/${epicNumber}`;
+  const prefix = `epic/${epicNumber}-`;
+  for (const line of output.split(/\r?\n/)) {
+    const match = line.match(/refs\/heads\/(.+)$/);
+    if (!match) continue;
+    const branch = match[1].trim();
+    if (branch === exact || branch.startsWith(prefix)) {
+      return branch;
+    }
+  }
+  return exact;
+}
+
+function findEpicBranch(epicNumber) {
+  try {
+    const out = execFileSync(
+      "git",
+      ["ls-remote", "--heads", "origin", `epic/${epicNumber}*`],
+      { encoding: "utf8" }
+    ).trim();
+    return parseEpicBranchFromLsRemote(out, epicNumber);
+  } catch {
+    return `epic/${epicNumber}`;
+  }
 }
 
 function gh(args, parseJson = false) {
@@ -119,8 +154,33 @@ function runCli() {
   const closedSet = new Set(
     allIssues.filter((i) => i.state === "CLOSED").map((i) => i.number)
   );
+  const mergedIssue = mergedIssueNumber
+    ? allIssues.find((i) => i.number === mergedIssueNumber)
+    : null;
   if (mergedIssueNumber) {
     closedSet.add(mergedIssueNumber);
+    if (mergedIssue && mergedIssue.state === "OPEN") {
+      console.log(`Closing linked issue #${mergedIssueNumber} (still OPEN after merge).`);
+      gh([
+        "issue",
+        "close",
+        String(mergedIssueNumber),
+        "--comment",
+        "Closed automatically upon merge into base branch.",
+      ]);
+      try {
+        gh([
+          "issue",
+          "edit",
+          String(mergedIssueNumber),
+          "--remove-label=review",
+          "--remove-label=in-progress",
+          "--remove-label=changes-requested",
+        ]);
+      } catch {
+        // Ignore errors if labels are not present
+      }
+    }
   }
 
   const blockedIssues = allIssues.filter(
@@ -152,16 +212,44 @@ function runCli() {
   // 2. Check if the merged issue belongs to a parent Epic and whether all child issues are closed
   if (!mergedIssueNumber) return;
 
-  const mergedIssue = allIssues.find((i) => i.number === mergedIssueNumber);
-  const epicNumber = parseParentEpic(mergedIssue?.body || "");
+  const repo = process.env.GITHUB_REPOSITORY || "";
+  let epicNumber = parseParentEpic(mergedIssue?.body || "");
+
+  if (!epicNumber && repo) {
+    try {
+      const parent = gh(["api", `repos/${repo}/issues/${mergedIssueNumber}/parent`, "--jq", ".number"], false);
+      if (parent) epicNumber = Number(parent);
+    } catch {
+      // No native parent sub-issue linked
+    }
+  }
+
   if (!epicNumber) {
     console.log("No parent Epic referenced on merged issue.");
     return;
   }
 
-  const epicChildren = allIssues.filter(
-    (i) => i.number !== epicNumber && parseParentEpic(i.body || "") === epicNumber
-  );
+  const childMap = new Map();
+  if (repo) {
+    try {
+      const subIssues = gh(["api", `repos/${repo}/issues/${epicNumber}/sub_issues`, "--paginate"], true) || [];
+      for (const sub of subIssues) {
+        childMap.set(sub.number, {
+          number: sub.number,
+          state: String(sub.state || "").toUpperCase(),
+        });
+      }
+    } catch {
+      // Fallback to body-based Epic matching below
+    }
+  }
+  for (const i of allIssues) {
+    if (i.number !== epicNumber && parseParentEpic(i.body || "") === epicNumber && !childMap.has(i.number)) {
+      childMap.set(i.number, { number: i.number, state: i.state });
+    }
+  }
+
+  const epicChildren = [...childMap.values()];
   const openChildren = epicChildren.filter(
     (i) => i.state === "OPEN" && i.number !== mergedIssueNumber
   );
@@ -181,7 +269,7 @@ function runCli() {
       "--add-label=review",
     ]);
 
-    const epicBranch = `epic/${epicNumber}`;
+    const epicBranch = findEpicBranch(epicNumber);
     const existingPrs =
       gh(
         [

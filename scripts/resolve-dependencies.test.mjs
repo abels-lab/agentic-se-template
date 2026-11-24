@@ -5,6 +5,7 @@ import {
   parseParentEpic,
   parseClosingIssue,
   findUnblockedIssues,
+  parseEpicBranchFromLsRemote,
 } from "./resolve-dependencies.mjs";
 
 test("parseDependencies extracts single and multiple dependencies", () => {
@@ -19,7 +20,19 @@ test("parseDependencies extracts single and multiple dependencies", () => {
 test("parseParentEpic extracts parent epic number", () => {
   assert.equal(parseParentEpic("Epic: #42\nSome text"), 42);
   assert.equal(parseParentEpic("Parent Epic: #7"), 7);
+  assert.equal(parseParentEpic("Part of #145\nSome details"), 145);
+  assert.equal(parseParentEpic("- Part of: #99"), 99);
   assert.equal(parseParentEpic("No epic here"), null);
+});
+
+test("parseEpicBranchFromLsRemote resolves semantic and legacy epic branches", () => {
+  const semanticOut = "abc123\trefs/heads/epic/420-unrelated\ndef456\trefs/heads/epic/42-workout-sync\n";
+  assert.equal(parseEpicBranchFromLsRemote(semanticOut, 42), "epic/42-workout-sync");
+
+  const legacyOut = "abc123\trefs/heads/epic/42\n";
+  assert.equal(parseEpicBranchFromLsRemote(legacyOut, 42), "epic/42");
+
+  assert.equal(parseEpicBranchFromLsRemote("", 42), "epic/42");
 });
 
 test("parseClosingIssue extracts linked issue from PR body", () => {

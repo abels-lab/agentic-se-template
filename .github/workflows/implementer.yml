@@ -1,5 +1,12 @@
 name: Implementer Agent (AI)
 
+run-name: >-
+  ${{ github.event_name == 'workflow_dispatch' && inputs.target != ''
+    && format('Implementer: {0}', inputs.target)
+    || (github.event.issue.number && format('Implementer: #{0} {1}', github.event.issue.number, github.event.issue.title))
+    || (github.event.pull_request.number && format('Implementer: PR #{0} {1}', github.event.pull_request.number, github.event.pull_request.title))
+    || 'Implementer Agent (AI)' }}
+
 on:
   issues:
     types: [labeled]
@@ -11,6 +18,14 @@ on:
         description: "Wake reason (e.g. drain_next, ci_failed, halt_redirect)"
         required: false
         default: "manual"
+      target:
+        description: "Target display label for run-name (e.g. #156 Title)"
+        required: false
+        default: ""
+      target_number:
+        description: "Optional explicit issue or PR number to work on"
+        required: false
+        default: ""
 
 # Strictly 1 Implementer Agent running at a time
 concurrency:
@@ -26,19 +41,27 @@ permissions:
 jobs:
   implementer:
     # Wake on:
-    # - workflow_dispatch (drain loop / CI fail / halt redirect)
-    # - `kick-off` label on an issue
-    # - `bug` issue labeled `ready` (or `ready` issue labeled `bug`)
-    # - `changes-requested` label on a PR or issue
+    # - workflow_dispatch (manual or drain loop)
+    # - PR labeled `changes-requested`
+    # - Issue labeled `kick-off` (ephemeral trigger added by Architect or unblocker)
+    # - Issue labeled `ready` or `bug` IF both `bug` and `ready` are present (fast-track)
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      github.event.label.name == 'kick-off' ||
-      github.event.label.name == 'changes-requested' ||
+      (github.event_name == 'pull_request' && github.event.label.name == 'changes-requested') ||
+      (github.event_name == 'issues' && github.event.label.name == 'kick-off') ||
       (github.event_name == 'issues' &&
         ((github.event.label.name == 'ready' && contains(github.event.issue.labels.*.name, 'bug')) ||
          (github.event.label.name == 'bug' && contains(github.event.issue.labels.*.name, 'ready'))))
     runs-on: ubuntu-latest
+    outputs:
+      has_work: ${{ steps.board.outputs.has_work }}
     steps:
+      - name: Preflight — Verify agent command configuration
+        run: |
+          if [[ -z "${{ vars.AGENT_CMD_FLASH || vars.AGENT_CMD }}" ]]; then
+            echo "::warning::Neither vars.AGENT_CMD_FLASH nor vars.AGENT_CMD is configured; Implementer will run in dry-run preview mode and will not drain."
+          fi
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -49,57 +72,181 @@ jobs:
           git config user.name "implementer-agent[bot]"
           git config user.email "implementer-agent[bot]@users.noreply.github.com"
 
-      - name: Query actionable work in priority order
+      - name: Scan Board & Consume ephemeral kick-off
         id: board
         env:
           GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_PROMPT_DISABLED: "1"
+          GH_NO_UPDATE_NOTIFIER: "1"
+          NO_COLOR: "1"
+          EVENT_NAME: ${{ github.event_name }}
+          TRIGGER_ISSUE: ${{ github.event.issue.number }}
+          TRIGGER_PR: ${{ github.event.pull_request.number }}
+          INPUT_TARGET_NUMBER: ${{ github.event.inputs.target_number }}
         run: |
           CHANGES_PRS=$(gh pr list --state open --label changes-requested --json number,title,headRefName,baseRefName --jq '.[] | "- PR #\(.number) (\(.headRefName) -> \(.baseRefName)): \(.title)"' || true)
           BUG_ISSUES=$(gh issue list --state open --label bug --label ready --json number,title --jq '.[] | "- #\(.number): \(.title)"' || true)
-          READY_ISSUES=$(gh issue list --state open --label ready --json number,title,labels --jq '.[] | select((.labels | map(.name) | index("epic")) == null and (.labels | map(.name) | index("bug")) == null) | "- #\(.number): \(.title)"' || true)
+          READY_ISSUES=$(gh issue list --state open --label ready --json number,title,labels --jq 'reverse | .[] | select((.labels | map(.name) | index("epic")) == null and (.labels | map(.name) | index("bug")) == null) | "- #\(.number): \(.title)"' || true)
 
           if [[ -z "$CHANGES_PRS" && -z "$BUG_ISSUES" && -z "$READY_ISSUES" ]]; then
             echo "has_work=false" >> "$GITHUB_OUTPUT"
-            echo "No actionable work found on the board. Exiting cleanly."
+            echo "No actionable work on the board. Going back to sleep."
             exit 0
           fi
 
+          # Determine the exact single item to work on:
+          # 1. Explicit target from workflow_dispatch (inputs.target_number) or triggering PR/issue event if still actionable.
+          # 2. Otherwise priority queue: changes-requested PR > bug+ready > kick-off > oldest ready issue.
+          SELECTED_KIND=""
+          SELECTED_NUM=""
+
+          if [[ "$EVENT_NAME" == "pull_request" && -n "$TRIGGER_PR" ]]; then
+            if gh pr view "$TRIGGER_PR" --json state,labels --jq 'select(.state == "OPEN" and ([.labels[].name] | index("changes-requested") != null)) | .number' | grep -q .; then
+              SELECTED_KIND="pr"
+              SELECTED_NUM="$TRIGGER_PR"
+            fi
+          elif [[ "$EVENT_NAME" == "issues" && -n "$TRIGGER_ISSUE" ]]; then
+            if gh issue view "$TRIGGER_ISSUE" --json state,labels --jq 'select(.state == "OPEN" and (([.labels[].name] | index("ready") != null) or ([.labels[].name] | index("kick-off") != null) or ([.labels[].name] | index("changes-requested") != null)) and ([.labels[].name] | index("epic") == null)) | .number' | grep -q .; then
+              SELECTED_KIND="issue"
+              SELECTED_NUM="$TRIGGER_ISSUE"
+            fi
+          fi
+
+          if [[ -z "$SELECTED_NUM" && -n "$INPUT_TARGET_NUMBER" ]]; then
+            if gh pr view "$INPUT_TARGET_NUMBER" --json state,labels --jq 'select(.state == "OPEN" and ([.labels[].name] | index("changes-requested") != null)) | .number' | grep -q .; then
+              SELECTED_KIND="pr"
+              SELECTED_NUM="$INPUT_TARGET_NUMBER"
+            elif gh issue view "$INPUT_TARGET_NUMBER" --json state,labels --jq 'select(.state == "OPEN" and (([.labels[].name] | index("ready") != null) or ([.labels[].name] | index("kick-off") != null) or ([.labels[].name] | index("changes-requested") != null)) and ([.labels[].name] | index("epic") == null)) | .number' | grep -q .; then
+              SELECTED_KIND="issue"
+              SELECTED_NUM="$INPUT_TARGET_NUMBER"
+            fi
+          fi
+
+          if [[ -z "$SELECTED_NUM" ]]; then
+            FIRST_CHANGES_PR=$(gh pr list --state open --label changes-requested --limit 1 --json number --jq '.[0].number // empty' || true)
+            if [[ -n "$FIRST_CHANGES_PR" ]]; then
+              SELECTED_KIND="pr"
+              SELECTED_NUM="$FIRST_CHANGES_PR"
+            fi
+          fi
+
+          if [[ -z "$SELECTED_NUM" ]]; then
+            FIRST_BUG=$(gh issue list --state open --label bug --label ready --json number --jq 'reverse | .[0].number // empty' || true)
+            if [[ -n "$FIRST_BUG" ]]; then
+              SELECTED_KIND="issue"
+              SELECTED_NUM="$FIRST_BUG"
+            fi
+          fi
+
+          if [[ -z "$SELECTED_NUM" ]]; then
+            KICKOFF_ISSUE=$(gh issue list --state open --label kick-off --limit 1 --json number --jq '.[0].number // empty' || true)
+            if [[ -n "$KICKOFF_ISSUE" ]]; then
+              SELECTED_KIND="issue"
+              SELECTED_NUM="$KICKOFF_ISSUE"
+            fi
+          fi
+
+          if [[ -z "$SELECTED_NUM" ]]; then
+            FIRST_READY=$(gh issue list --state open --label ready --json number,labels --jq '[reverse | .[] | select((.labels | map(.name) | index("epic")) == null and (.labels | map(.name) | index("bug")) == null)][0].number // empty' || true)
+            if [[ -n "$FIRST_READY" ]]; then
+              SELECTED_KIND="issue"
+              SELECTED_NUM="$FIRST_READY"
+            fi
+          fi
+
+          # Clean up any ephemeral kick-off labels on open issues so they don't linger
+          ALL_KICKOFFS=$(gh issue list --state open --label kick-off --json number --jq '.[].number' || true)
+          for NUM in $ALL_KICKOFFS; do
+            echo "Removing ephemeral kick-off label from issue #$NUM"
+            gh issue edit "$NUM" --remove-label "kick-off" || true
+          done
+
           echo "has_work=true" >> "$GITHUB_OUTPUT"
+          echo "Selected target: ${SELECTED_KIND} #${SELECTED_NUM}"
+
           cat > /tmp/implementer-context.md <<EOF
           - **Repository:** ${{ github.repository }}
           - **Wake Trigger:** ${{ github.event_name }} (${{ github.event.inputs.reason || github.event.label.name }})
+          - **Assigned Target:** ${SELECTED_KIND^^} #${SELECTED_NUM}
 
-          Pick **EXACTLY ONE** highest-priority item below (1 > 2 > 3), complete it, and exit:
+          Work **ONLY** on the assigned target below (**${SELECTED_KIND^^} #${SELECTED_NUM}**), complete it, and exit:
 
           ### 1. PRs needing fixes (\`changes-requested\`)
           ${CHANGES_PRS:-_None_}
 
-          ### 2. Fast-track Bugs (\`bug\` + \`ready\`, target \`main\`)
+          ### 2. Fast-track bugs (\`bug\` + \`ready\`)
           ${BUG_ISSUES:-_None_}
 
-          ### 3. Ready Epic Issues (\`ready\`, target \`epic/<id>\`)
+          ### 3. Decomposed tasks (\`ready\`)
           ${READY_ISSUES:-_None_}
           EOF
+
+          {
+            echo ""
+            echo "## Pre-fetched Assigned Target Details"
+            if [[ "$SELECTED_KIND" == "pr" && -n "$SELECTED_NUM" ]]; then
+              gh pr view "$SELECTED_NUM" --json number,title,url,headRefName,baseRefName,labels,body,comments,reviews \
+                --jq '"### PR #\(.number): \(.title)\n- **URL:** \(.url)\n- **Branch:** \(.headRefName) -> \(.baseRefName)\n- **Labels:** \([.labels[].name] | join(", "))\n\n#### Body\n\(.body // "_Empty_")\n"' || true
+            elif [[ "$SELECTED_KIND" == "issue" && -n "$SELECTED_NUM" ]]; then
+              gh issue view "$SELECTED_NUM" --json number,title,url,labels,state,body,comments \
+                --jq '"### Issue #\(.number): \(.title)\n- **URL:** \(.url)\n- **State:** \(.state)\n- **Labels:** \([.labels[].name] | join(", "))\n\n#### Body\n\(.body // "_Empty_")\n"' || true
+            fi
+          } >> /tmp/implementer-context.md
 
       - name: Run Implementer Agent (fresh context for 1 task)
         if: steps.board.outputs.has_work == 'true'
         env:
           GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
-          AGENT_CMD: ${{ vars.AGENT_CMD }}
+          AGENT_CMD: ${{ vars.AGENT_CMD_FLASH || vars.AGENT_CMD }}
+          GH_PROMPT_DISABLED: "1"
+          GH_NO_UPDATE_NOTIFIER: "1"
+          NO_COLOR: "1"
+          CI: "true"
         run: bash scripts/run-agent.sh implementer /tmp/implementer-context.md
 
-      - name: Drain Loop — Dispatch fresh run if more actionable work remains
-        if: steps.board.outputs.has_work == 'true' && vars.AGENT_CMD != ''
+  drain:
+    needs: implementer
+    if: needs.implementer.outputs.has_work == 'true' && (vars.AGENT_CMD_FLASH != '' || vars.AGENT_CMD != '')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch next actionable item if board is not empty
         env:
           GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_PROMPT_DISABLED: "1"
+          GH_NO_UPDATE_NOTIFIER: "1"
+          NO_COLOR: "1"
         run: |
-          REMAINING_PRS=$(gh pr list --state open --label changes-requested --json number --jq 'length')
-          REMAINING_ISSUES=$(gh issue list --state open --label ready --json number,labels --jq '[.[] | select((.labels | map(.name) | index("epic")) == null)] | length')
-          TOTAL=$((REMAINING_PRS + REMAINING_ISSUES))
+          NEXT_NUM=""
+          NEXT_TARGET=""
 
-          if [[ "$TOTAL" -gt 0 ]]; then
-            echo "Found ${TOTAL} remaining actionable item(s). Dispatching a fresh Implementer run..."
-            gh workflow run implementer.yml -f reason="drain_next"
+          NEXT_PR_JSON=$(gh pr list --state open --label changes-requested --limit 1 --json number,title --jq '.[0] // empty' || true)
+          if [[ -n "$NEXT_PR_JSON" ]]; then
+            NEXT_NUM=$(echo "$NEXT_PR_JSON" | jq -r '.number')
+            NEXT_TITLE=$(echo "$NEXT_PR_JSON" | jq -r '.title')
+            NEXT_TARGET="PR #${NEXT_NUM} ${NEXT_TITLE}"
+          fi
+
+          if [[ -z "$NEXT_NUM" ]]; then
+            NEXT_BUG_JSON=$(gh issue list --state open --label bug --label ready --json number,title --jq 'reverse | .[0] // empty' || true)
+            if [[ -n "$NEXT_BUG_JSON" ]]; then
+              NEXT_NUM=$(echo "$NEXT_BUG_JSON" | jq -r '.number')
+              NEXT_TITLE=$(echo "$NEXT_BUG_JSON" | jq -r '.title')
+              NEXT_TARGET="#${NEXT_NUM} ${NEXT_TITLE}"
+            fi
+          fi
+
+          if [[ -z "$NEXT_NUM" ]]; then
+            NEXT_ISSUE_JSON=$(gh issue list --state open --label ready --json number,title,labels --jq '[reverse | .[] | select((.labels | map(.name) | index("epic")) == null and (.labels | map(.name) | index("bug")) == null)][0] // empty' || true)
+            if [[ -n "$NEXT_ISSUE_JSON" ]]; then
+              NEXT_NUM=$(echo "$NEXT_ISSUE_JSON" | jq -r '.number')
+              NEXT_TITLE=$(echo "$NEXT_ISSUE_JSON" | jq -r '.title')
+              NEXT_TARGET="#${NEXT_NUM} ${NEXT_TITLE}"
+            fi
+          fi
+
+          if [[ -n "$NEXT_NUM" ]]; then
+            echo "Dispatching next Implementer run for: ${NEXT_TARGET}"
+            gh workflow run implementer.yml -f reason="drain_next" -f target="$NEXT_TARGET" -f target_number="$NEXT_NUM"
           else
             echo "Board drained. Implementer going idle."
           fi
