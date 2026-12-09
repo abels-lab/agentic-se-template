@@ -114,19 +114,16 @@ function gh(args, parseJson = false) {
   return out ? JSON.parse(out) : null;
 }
 
-function isImplementerBusy() {
-  const runs =
-    gh(
-      [
-        "run",
-        "list",
-        "--workflow=implementer.yml",
-        "--limit=5",
-        "--json=status",
-      ],
-      true
-    ) || [];
-  return runs.some((r) => r.status === "in_progress" || r.status === "queued");
+/**
+ * Select the lowest-numbered unblocked issue and format its dispatch target label.
+ */
+export function selectNextUnblocked(unblocked = [], allIssues = []) {
+  if (!unblocked.length) return null;
+  const sorted = [...unblocked].sort((a, b) => a - b);
+  const number = sorted[0];
+  const issue = allIssues.find((i) => i.number === number);
+  const target = issue?.title ? `#${number} ${issue.title}` : `#${number}`;
+  return { number, target };
 }
 
 function runCli() {
@@ -203,10 +200,20 @@ function runCli() {
     ]);
   }
 
-  if (unblocked.length > 0 && !isImplementerBusy()) {
-    const first = unblocked[0];
-    console.log(`Implementer is idle; applying kick-off to #${first}`);
-    gh(["issue", "edit", String(first), "--add-label=kick-off"]);
+  const next = selectNextUnblocked(unblocked, allIssues);
+  if (next) {
+    console.log(`Dispatching implementer.yml for newly unblocked ${next.target}`);
+    gh([
+      "workflow",
+      "run",
+      "implementer.yml",
+      "-f",
+      "reason=unblocked",
+      "-f",
+      `target=${next.target}`,
+      "-f",
+      `target_number=${next.number}`,
+    ]);
   }
 
   // 2. Check if the merged issue belongs to a parent Epic and whether all child issues are closed

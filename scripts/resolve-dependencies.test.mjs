@@ -6,6 +6,7 @@ import {
   parseClosingIssue,
   findUnblockedIssues,
   parseEpicBranchFromLsRemote,
+  selectNextUnblocked,
 } from "./resolve-dependencies.mjs";
 
 test("parseDependencies extracts single and multiple dependencies", () => {
@@ -52,4 +53,22 @@ test("findUnblockedIssues returns only issues whose dependencies are all closed"
 
   closed.add(11);
   assert.deepEqual(findUnblockedIssues(blocked, closed), [20, 21]);
+});
+
+test("selectNextUnblocked picks lowest issue number and formats target", () => {
+  assert.equal(selectNextUnblocked([], []), null);
+
+  const allIssues = [
+    { number: 294, title: "Integrate graph" },
+    { number: 292, title: "Redesign Library" },
+    { number: 293, title: "Redesign Editor" },
+  ];
+  assert.deepEqual(selectNextUnblocked([294, 293, 292], allIssues), {
+    number: 292,
+    target: "#292 Redesign Library",
+  });
+  assert.deepEqual(selectNextUnblocked([50], []), {
+    number: 50,
+    target: "#50",
+  });
 });
