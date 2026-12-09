@@ -1,4 +1,4 @@
-name: On PR Merge (Deterministic State Machine)
+name: On PR Merge (Deterministic)
 
 on:
   pull_request:
@@ -12,18 +12,18 @@ permissions:
 
 jobs:
   unblock-and-advance:
-    if: github.event.pull_request.merged == true
+    if: github.event.pull_request.merged == true && !startsWith(github.head_ref, 'epic/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          token: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
+          ref: ${{ github.event.repository.default_branch }}
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
-      - name: Run Dependency Resolution & Epic Completion Engine
+      - name: Unblock dependent issues & check Epic completion
         env:
           GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
           PR_BODY: ${{ github.event.pull_request.body }}
@@ -34,15 +34,33 @@ jobs:
           GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
           BASE_REF: ${{ github.base_ref }}
         run: |
-          sleep 5
-          CONFLICTED=$(gh pr list --base "$BASE_REF" --state open --json number,mergeable,labels \
-            --jq '.[] | select(.mergeable == "CONFLICTING" and ([.labels[].name] | (index("changes-requested") | not) and (index("needs-human") | not))) | .number')
-          if [ -n "$CONFLICTED" ]; then
-            for PR_NUM in $CONFLICTED; do
+          CANDIDATES=$(gh pr list --base "$BASE_REF" --state open --json number,labels \
+            --jq '.[] | select([.labels[].name] | (index("changes-requested") | not) and (index("needs-human") | not)) | .number')
+          if [ -z "$CANDIDATES" ]; then
+            echo "No eligible open sibling PRs targeting $BASE_REF."
+            exit 0
+          fi
+
+          FLAGGED=0
+          for PR_NUM in $CANDIDATES; do
+            STATE="UNKNOWN"
+            for ATTEMPT in 1 2 3 4 5; do
+              STATE=$(gh pr view "$PR_NUM" --json mergeable --jq .mergeable 2>/dev/null || echo "UNKNOWN")
+              if [ "$STATE" != "UNKNOWN" ] && [ -n "$STATE" ]; then
+                break
+              fi
+              sleep 3
+            done
+            echo "Sibling PR #$PR_NUM mergeable=$STATE"
+            if [ "$STATE" = "CONFLICTING" ]; then
               echo "Flagging conflicted sibling PR #$PR_NUM"
               gh pr comment "$PR_NUM" --body "Merge conflict detected after a sibling PR merged into \`$BASE_REF\`. Flagging \`changes-requested\` so Implementer resolves the conflict."
               gh pr edit "$PR_NUM" --add-label "changes-requested"
-            done
+              FLAGGED=1
+            fi
+          done
+
+          if [ "$FLAGGED" -eq 1 ]; then
             gh workflow run implementer.yml -f reason="merge_conflict_${BASE_REF}"
           else
             echo "No conflicted sibling PRs targeting $BASE_REF."
