@@ -88,7 +88,7 @@ jobs:
       - name: Run Architect Agent
         env:
           GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
-          AGENT_CMD: ${{ vars.AGENT_CMD_HYDROGEN || vars.AGENT_CMD }}
+          AGENT_CMD: ${{ vars.AGENT_CMD_ARCHITECT || vars.AGENT_CMD_HYDROGEN || vars.AGENT_CMD }}
           GH_PROMPT_DISABLED: "1"
           GH_NO_UPDATE_NOTIFIER: "1"
           NO_COLOR: "1"

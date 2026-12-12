@@ -46,10 +46,10 @@ Either run the **Setup AgenticSE Labels** workflow manually in the **Actions** t
 
 ### 3. Configure `AGENT_CMD` (Repository Variables)
 Go to **Settings → Secrets and variables → Actions → Variables** and configure your agent command:
-- `AGENT_CMD`: Default agent command (e.g. `agy run --non-interactive --prompt-file "$PROMPT_FILE"`).
-- Optional model tiers:
-  - `AGENT_CMD_FLASH`: Used by the Implementer for fast, lightweight code execution.
-  - `AGENT_CMD_HYDROGEN`: Used by the Architect for high-reasoning planning and reviews.
+- `AGENT_CMD`: Default fallback agent command (e.g. `agy -p "$(cat "$PROMPT_FILE")" --dangerously-skip-permissions`).
+- Role-specific overrides:
+  - `AGENT_CMD_ARCHITECT`: Used by the Architect for planning, decomposition, and PR reviews (e.g. `agy -p "$(cat "$PROMPT_FILE")" --dangerously-skip-permissions --model "Gemini 4 Neon (Medium)"`). *(Falls back to `AGENT_CMD_HYDROGEN` → `AGENT_CMD` for backwards compatibility.)*
+  - `AGENT_CMD_IMPLEMENTER`: Used by the Implementer for task execution and bug fixes (e.g. `agy -p "$(cat "$PROMPT_FILE")" --dangerously-skip-permissions --model "Gemini 4 Hydrogen (Medium)"`). *(Falls back to `AGENT_CMD_FLASH` → `AGENT_CMD` for backwards compatibility.)*
 
 The runner script (`scripts/run-agent.sh`) exposes `$PROMPT_FILE` and also pipes the combined role prompt + event context to stdin.
 

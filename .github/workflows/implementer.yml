@@ -58,8 +58,8 @@ jobs:
     steps:
       - name: Preflight — Verify agent command configuration
         run: |
-          if [[ -z "${{ vars.AGENT_CMD_FLASH || vars.AGENT_CMD }}" ]]; then
-            echo "::warning::Neither vars.AGENT_CMD_FLASH nor vars.AGENT_CMD is configured; Implementer will run in dry-run preview mode and will not drain."
+          if [[ -z "${{ vars.AGENT_CMD_IMPLEMENTER || vars.AGENT_CMD_FLASH || vars.AGENT_CMD }}" ]]; then
+            echo "::warning::None of vars.AGENT_CMD_IMPLEMENTER, vars.AGENT_CMD_FLASH, or vars.AGENT_CMD is configured; Implementer will run in dry-run preview mode and will not drain."
           fi
 
       - uses: actions/checkout@v4
@@ -197,7 +197,7 @@ jobs:
         if: steps.board.outputs.has_work == 'true'
         env:
           GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
-          AGENT_CMD: ${{ vars.AGENT_CMD_FLASH || vars.AGENT_CMD }}
+          AGENT_CMD: ${{ vars.AGENT_CMD_IMPLEMENTER || vars.AGENT_CMD_FLASH || vars.AGENT_CMD }}
           GH_PROMPT_DISABLED: "1"
           GH_NO_UPDATE_NOTIFIER: "1"
           NO_COLOR: "1"
@@ -206,7 +206,7 @@ jobs:
 
   drain:
     needs: implementer
-    if: needs.implementer.outputs.has_work == 'true' && (vars.AGENT_CMD_FLASH != '' || vars.AGENT_CMD != '')
+    if: needs.implementer.outputs.has_work == 'true' && (vars.AGENT_CMD_IMPLEMENTER != '' || vars.AGENT_CMD_FLASH != '' || vars.AGENT_CMD != '')
     runs-on: ubuntu-latest
     steps:
       - name: Dispatch next actionable item if board is not empty
