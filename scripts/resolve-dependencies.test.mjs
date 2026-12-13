@@ -7,6 +7,7 @@ import {
   findUnblockedIssues,
   parseEpicBranchFromLsRemote,
   selectNextUnblocked,
+  parsePrNumberFromUrl,
 } from "./resolve-dependencies.mjs";
 
 test("parseDependencies extracts single and multiple dependencies", () => {
@@ -71,4 +72,12 @@ test("selectNextUnblocked picks lowest issue number and formats target", () => {
     number: 50,
     target: "#50",
   });
+});
+
+test("parsePrNumberFromUrl extracts PR number from GitHub PR URLs", () => {
+  assert.equal(parsePrNumberFromUrl("https://github.com/abels-lab/FitLog/pull/323"), 323);
+  assert.equal(parsePrNumberFromUrl("https://github.com/o/r/pull/42/files"), 42);
+  assert.equal(parsePrNumberFromUrl("https://github.com/o/r/pull/99?w=1"), 99);
+  assert.equal(parsePrNumberFromUrl("not-a-pr-url"), null);
+  assert.equal(parsePrNumberFromUrl(""), null);
 });

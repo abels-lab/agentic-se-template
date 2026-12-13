@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   unblock-and-advance:
-    if: github.event.pull_request.merged == true && !startsWith(github.head_ref, 'epic/')
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,10 +20,12 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
 
       - uses: actions/setup-node@v4
+        if: "!startsWith(github.head_ref, 'epic/')"
         with:
           node-version: "22"
 
       - name: Unblock dependent issues & check Epic completion
+        if: "!startsWith(github.head_ref, 'epic/')"
         env:
           GH_TOKEN: ${{ secrets.AGENTIC_GH_TOKEN || secrets.GITHUB_TOKEN }}
           PR_BODY: ${{ github.event.pull_request.body }}

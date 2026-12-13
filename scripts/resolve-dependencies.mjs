@@ -292,9 +292,10 @@ function runCli() {
       ) || [];
 
     let prUrl = existingPrs[0]?.url;
+    let prNumber = existingPrs[0]?.number ?? null;
+    const epicIssue = allIssues.find((i) => i.number === epicNumber);
+    const prTitle = `${epicIssue?.title || `Epic #${epicNumber}`} (Epic #${epicNumber})`;
     if (!prUrl) {
-      const epicIssue = allIssues.find((i) => i.number === epicNumber);
-      const title = epicIssue?.title || `Epic #${epicNumber}`;
       prUrl = gh([
         "pr",
         "create",
@@ -302,10 +303,11 @@ function runCli() {
         "--head",
         epicBranch,
         "--title",
-        `${title} (Epic #${epicNumber})`,
+        prTitle,
         "--body",
         `All child issues for #${epicNumber} have been implemented and merged into \`${epicBranch}\`.\n\nCloses #${epicNumber}\n\nReady for Human + Vision Architect review.`,
       ]);
+      prNumber = parsePrNumberFromUrl(prUrl);
     }
 
     gh([
@@ -314,6 +316,69 @@ function runCli() {
       String(epicNumber),
       "--body",
       `All ${epicChildren.length} child issues are closed. Epic moved to \`review\` — final PR into \`main\`: ${prUrl}`,
+    ]);
+
+    if (prNumber) {
+      flagConflictingEpicPr(prNumber, prTitle);
+    }
+  }
+}
+
+export function parsePrNumberFromUrl(url = "") {
+  const match = String(url).match(/\/pull\/(\d+)(?:[/?#]|$)/);
+  return match ? Number(match[1]) : null;
+}
+
+function sleepMs(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+
+function flagConflictingEpicPr(prNumber, fallbackTitle) {
+  let prInfo = null;
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      prInfo = gh(
+        ["pr", "view", String(prNumber), "--json=mergeable,labels,title"],
+        true
+      );
+    } catch {
+      prInfo = null;
+    }
+    if (prInfo?.mergeable && prInfo.mergeable !== "UNKNOWN") {
+      break;
+    }
+    sleepMs(3000);
+  }
+
+  const state = prInfo?.mergeable || "UNKNOWN";
+  const labelNames = (prInfo?.labels || []).map((l) => l.name);
+  console.log(`Epic PR #${prNumber} mergeable=${state}`);
+
+  if (
+    state === "CONFLICTING" &&
+    !labelNames.includes("changes-requested") &&
+    !labelNames.includes("needs-human")
+  ) {
+    console.log(`Flagging conflicted Epic PR #${prNumber} for Implementer.`);
+    gh([
+      "pr",
+      "comment",
+      String(prNumber),
+      "--body",
+      "Merge conflict detected against `main` when opening the Epic PR. Flagging `changes-requested` so Implementer resolves the conflict.",
+    ]);
+    gh(["pr", "edit", String(prNumber), "--add-label=changes-requested"]);
+    const targetTitle = prInfo?.title || fallbackTitle;
+    gh([
+      "workflow",
+      "run",
+      "implementer.yml",
+      "-f",
+      "reason=merge_conflict_main",
+      "-f",
+      `target=PR #${prNumber} ${targetTitle}`,
+      "-f",
+      `target_number=${prNumber}`,
     ]);
   }
 }
