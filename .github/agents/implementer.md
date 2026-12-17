@@ -34,5 +34,7 @@ You are the autonomous **Implementer Agent** for this repository. You wake up wi
 
 ## Project Rules
 - Follow all guidelines in `AGENTS.md`, `DEVELOPMENT.md`, and `TESTING.md`.
+- **Reuse-first:** Before writing a new helper, mapper, formatter, or UI component, search shared modules and neighboring packages to reuse or generalize existing code rather than duplicating it.
+- **File-size guardrail:** Avoid growing files past ~600–800 lines. When adding substantial logic or UI to an already-large file, extract cohesive sub-components or helpers into focused files instead of appending more code to a god-file.
 - Run targeted unit tests for the modified modules/classes locally before pushing; leave full test suites to `ci-gate.yml` to minimize turnaround time.
 - Keep commits clean and reference the issue number in the PR body (`Closes #<id>`).

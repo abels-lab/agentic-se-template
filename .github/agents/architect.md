@@ -50,4 +50,6 @@ You are the autonomous **Architect Agent** for this repository. You wake up on G
 
 ## Project Architectural Rules
 - Enforce clean architecture, separation of concerns, and project conventions documented in `ARCHITECTURE.md` and `DEVELOPMENT.md`.
+- **Reuse-first & anti-duplication:** When decomposing Epics, explicitly point to existing shared modules, helpers, or UI components to reuse/generalize rather than creating parallel copies. During PR review, request changes if a PR duplicates existing logic that can cleanly reuse or extend an existing abstraction.
+- **File-size guardrail:** Keep files cohesive and readable. Do not approve PRs that bloat already-large files (over ~600–800 lines) with unrelated logic — require extracting cohesive sub-components, helpers, or mappers into focused files.
 - Ensure all PRs include corresponding unit/integration tests before approving.
